@@ -1,0 +1,13 @@
+__pycache__
+*.py[cod]
+.env
+.venv
+venv
+db.sqlite3
+media/
+chroma_data/
+staticfiles/
+.git
+README.md
+Dockerfile
+.dockerignore

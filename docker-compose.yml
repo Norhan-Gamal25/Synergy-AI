@@ -1,0 +1,75 @@
+name: synergy-ai
+
+services:
+  # ── PostgreSQL — primary datastore ────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-synergy}
+      POSTGRES_USER: ${POSTGRES_USER:-synergy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-synergy-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"   # exposed for host-side debugging; remove in hard prod
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-synergy} -d ${POSTGRES_DB:-synergy}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Django + Django Ninja (async) + CrewAI multi-agent engine ────────────
+  backend:
+    build:
+      context: ./backend
+    # Loads SECRET_KEY and PROVIDER KEYS (WATSONX_*, GROQ_API_KEY,
+    # LLM_BACKEND, TEACHER_SIGNUP_CODE). Those secrets are deliberately NOT
+    # repeated in `environment:` — an empty ${VAR:-} interpolation there
+    # would clobber the real env_file values with empty strings.
+    env_file:
+      - ./backend/.env
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-change-me-in-production}
+      DEBUG: ${DEBUG:-False}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DATABASE_URL: postgres://${POSTGRES_USER:-synergy}:${POSTGRES_PASSWORD:-synergy-change-me}@db:5432/${POSTGRES_DB:-synergy}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      CHROMA_DIR: /data/chroma
+    volumes:
+      - chroma_data:/data/chroma
+      - chroma_model_cache:/root/.cache   # persist ChromaDB embedding model
+      - media_data:/app/media             # professor-uploaded lecture PDFs
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  # ── Next.js student workspace ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      # Server components fetch Django directly over the compose network.
+      DJANGO_API_URL: http://backend:8000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  chroma_data:
+  chroma_model_cache:
+  media_data:

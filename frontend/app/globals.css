@@ -1,0 +1,48 @@
+/**
+ * globals.css — Synergy AI base styles.
+ *
+ * Tailwind directives are loaded here. All other global styles
+ * (scrollbar, selection colour, Monaco editor container) live here
+ * rather than in component files so they apply consistently regardless
+ * of where the component mounts.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------------------------------
+   Monaco editor host container
+   The monaco-editor/react wrapper renders its own DOM node. We need a
+   stable height anchor — the container must have an explicit height.
+   -------------------------------------------------------------------------- */
+.monaco-host {
+  @apply h-full w-full min-h-[400px];
+}
+
+/* --------------------------------------------------------------------------
+   RTL-aware scrollbar placement
+   In RTL mode browsers place vertical scrollbars on the left; this
+   tiny rule ensures the Monaco scroll track is still visible.
+   -------------------------------------------------------------------------- */
+[dir="rtl"] .monaco-scrollable-element > .scrollbar.vertical {
+  left: 0 !important;
+  right: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+   Paste-alert banner animation (referenced in tailwind.config.ts keyframes)
+   -------------------------------------------------------------------------- */
+.paste-alert-enter {
+  animation: slide-in-top 0.25s ease-out forwards,
+             fade-out 0.4s ease-in 2.6s forwards;
+}
+
+/* --------------------------------------------------------------------------
+   Global selection override — students see a subtle tinted selection so
+   they know selecting is permitted in the editor but not the problem text.
+   -------------------------------------------------------------------------- */
+::selection {
+  background-color: theme("colors.synergy.100");
+  color: theme("colors.synergy.900");
+}

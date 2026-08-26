@@ -1,0 +1,36 @@
+# =============================================================================
+# Synergy AI — backend dependencies
+# Install:  pip install -r requirements.txt
+#
+# Python 3.10 target (3.11+ also fine, but litellm is pinned for 3.10 support).
+# =============================================================================
+
+# --- Django core ---
+django>=5.2,<6
+django-ninja>=1.4
+django-cors-headers>=4.4
+whitenoise>=6.7
+asgiref>=3.8
+python-dotenv>=1.0
+email-validator>=2.1   # pydantic EmailStr (registration endpoint)
+
+# --- Production server (async views need ASGI) ---
+gunicorn>=22.0
+uvicorn>=0.30
+
+# --- Database: PostgreSQL in prod, SQLite fallback in dev ---
+psycopg[binary]>=3.2 ; sys_platform != "win32" or platform_python_implementation == "CPython"
+
+# --- Multi-agent engine (CrewAI + LiteLLM provider routing) ---
+crewai>=1.15,<2
+# Version pins below are a PROVEN-COMPATIBLE set (verified end-to-end):
+# newer litellm needs py>=3.11; newer pydantic breaks litellm's lazy
+# `Message` model ("Message is not fully defined" at call time).
+litellm>=1.90,<1.91
+pydantic>=2.12,<2.13
+
+# --- Lecture RAG store: ChromaDB (persistent, embedded) ---
+chromadb>=1.1,<1.2
+
+# --- PDF text extraction for professor-uploaded syllabi ---
+pypdf>=4.0
