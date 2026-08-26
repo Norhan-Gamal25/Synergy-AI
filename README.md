@@ -57,4 +57,4 @@ This project was built through a powerful AI-collaborative workflow:
    - **Professor Dashboard:** `http://localhost:3000/en/professor-login`
 
 ### Demo Video
-*(Insert link to publicly accessible demo or presentation video here - Max 3 minutes)*
+*(https://youtube.com/shorts/wn0z8UiISng)*
