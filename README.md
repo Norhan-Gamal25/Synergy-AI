@@ -55,6 +55,3 @@ This project was built through a powerful AI-collaborative workflow:
 4. Access the platform:
    - **Student Portal:** `http://localhost:3000`
    - **Professor Dashboard:** `http://localhost:3000/en/professor-login`
-
-### Demo Video
-*(https://youtube.com/shorts/wn0z8UiISng)*
